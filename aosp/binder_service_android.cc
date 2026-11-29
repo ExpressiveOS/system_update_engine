@@ -198,6 +198,13 @@ bool BinderUpdateEngineAndroidService::UnbindCallback(const IBinder* callback) {
     return false;
   }
   callbacks_.erase(it);
+  if (callbacks_.empty()) {
+    Error error;
+    if (!service_delegate_->SetPerformanceMode(false, &error)) {
+      LOG(WARNING) << "Failed to reset performance mode on unbind: "
+                   << error.message;
+    }
+  }
   return true;
 }
 
