@@ -163,6 +163,9 @@ class UpdateAttempterAndroid final
   // scheduled asynchronously to unblock the event loop.
   void ScheduleProcessingStart();
 
+  // Resets task profiles back to OtaProfiles if performance mode is active.
+  void ResetPerformanceMode();
+
   // Notifies an update request completed with the given error |code| to all
   // observers.
   void TerminateUpdateAndNotify(ErrorCode error_code);
