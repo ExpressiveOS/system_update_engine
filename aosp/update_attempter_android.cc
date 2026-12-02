@@ -475,6 +475,7 @@ bool UpdateAttempterAndroid::SuspendUpdate(Error* error) {
     return LogAndSetGenericError(
         error, __LINE__, __FILE__, "No ongoing update to suspend.");
   processor_->SuspendProcessing();
+  ResetPerformanceMode();
   return true;
 }
 
@@ -505,6 +506,7 @@ bool UpdateAttempterAndroid::CancelUpdate(Error* error) {
     return LogAndSetGenericError(
         error, __LINE__, __FILE__, "No ongoing update to cancel.");
   processor_->StopProcessing();
+  ResetPerformanceMode();
   return true;
 }
 
@@ -751,9 +753,20 @@ bool UpdateAttempterAndroid::SetPerformanceMode(bool enable,
   return true;
 }
 
+void UpdateAttempterAndroid::ResetPerformanceMode() {
+  if (!performance_mode_) {
+    return;
+  }
+  Error error;
+  if (!SetPerformanceMode(false, &error)) {
+    LOG(WARNING) << "Failed to reset performance mode: " << error.message;
+  }
+}
+
 void UpdateAttempterAndroid::ProcessingDone(const ActionProcessor* processor,
                                             ErrorCode code) {
   LOG(INFO) << "Processing Done.";
+  ResetPerformanceMode();
   metric_bytes_downloaded_.Flush(true);
   metric_total_bytes_downloaded_.Flush(true);
   if (status_ == UpdateStatus::CLEANUP_PREVIOUS_UPDATE) {
@@ -804,6 +817,7 @@ void UpdateAttempterAndroid::ProcessingStopped(
         << "Optional postinstall action cancelled internally by update-engine.";
     return;
   }
+  ResetPerformanceMode();
   TerminateUpdateAndNotify(ErrorCode::kUserCanceled);
 }
 
@@ -906,6 +920,7 @@ void UpdateAttempterAndroid::ScheduleProcessingStart() {
 }
 
 void UpdateAttempterAndroid::TerminateUpdateAndNotify(ErrorCode error_code) {
+  ResetPerformanceMode();
   if (status_ == UpdateStatus::IDLE) {
     LOG(ERROR) << "No ongoing update, but TerminatedUpdate() called.";
     return;
