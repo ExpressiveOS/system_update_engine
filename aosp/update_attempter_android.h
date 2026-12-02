@@ -255,8 +255,6 @@ class UpdateAttempterAndroid final
   void RemoveCleanupPreviousUpdateCallback(
       CleanupSuccessfulUpdateCallbackInterface* callback);
 
-  bool IsProductionBuild();
-
   DaemonStateInterface* daemon_state_;
 
   // DaemonStateAndroid pointers.
